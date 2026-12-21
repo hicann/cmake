@@ -12,7 +12,6 @@ if(nnopbase_FOUND)
   return()
 endif()
 
-set(nnopbase_FOUND ON)
 include(FindPackageHandleStandardArgs)
 
 set(NNOPBASE_ACLNN_HEAD_SEARCH_PATHS
@@ -35,9 +34,6 @@ find_path(NNOPBASE_ACLNN_INC_DIR
   NO_CMAKE_SYSTEM_PATH
   NO_CMAKE_FIND_ROOT_PATH
 )
-if(NOT NNOPBASE_ACLNN_INC_DIR)
-  set(nnopbase_FOUND OFF)
-endif()
 
 find_path(NNOPBASE_OPDEV_INC_DIR
   NAMES opdev/op_errno.h
@@ -45,9 +41,6 @@ find_path(NNOPBASE_OPDEV_INC_DIR
   NO_CMAKE_SYSTEM_PATH
   NO_CMAKE_FIND_ROOT_PATH
 )
-if(NOT NNOPBASE_OPDEV_INC_DIR)
-  set(nnopbase_FOUND OFF)
-endif()
 
 find_library(NNOPBASE_LIB_DIR
   NAME nnopbase
@@ -56,6 +49,13 @@ find_library(NNOPBASE_LIB_DIR
   NO_CMAKE_SYSTEM_PATH
   NO_CMAKE_FIND_ROOT_PATH
 )
+
+find_package_handle_standard_args(nnopbase
+  REQUIRED_VARS NNOPBASE_ACLNN_INC_DIR NNOPBASE_OPDEV_INC_DIR
+)
+if(NOT nnopbase_FOUND)
+  return()
+endif()
 
 get_filename_component(NNOPBASE_ACLNN_INC_DIR ${NNOPBASE_ACLNN_INC_DIR} REALPATH)
 get_filename_component(NNOPBASE_OPDEV_INC_DIR ${NNOPBASE_OPDEV_INC_DIR} REALPATH)
