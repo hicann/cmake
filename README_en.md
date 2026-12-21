@@ -6,11 +6,11 @@ English | [简体中文](./README.md)
 
 - [2026/3] The cmake repository was first released.
 
-
 ## Overview
 
 **cmake** is a repository that provides **common build scripts, third-party open-source software build scripts, and common packaging and installation framework scripts** for the CANN (Compute Architecture for Neural Networks) ecosystem. It enables joint compilation of multiple repositories and unifies the packaging and installation processes.
-```
+
+```text
 ┌─────────────────────────────────────────────────────────────┐
 │                       CANN Ecosystem                        │
 │  ┌──────────┐  ┌──────────┐  ┌──────────┐  ┌──────────┐     │
@@ -27,7 +27,7 @@ English | [简体中文](./README.md)
 
 ## 📂 Directory Structure
 
-```
+```text
 cmake/
 ├── docs/                           # Detailed technical documentation
 │   ├── zh/                         # Chinese documentation
@@ -42,7 +42,6 @@ cmake/
 ├── toolchain/                      # Toolchain directory
 └── README.md                       # Project description document
 ```
-
 
 ## Quick Start
 
