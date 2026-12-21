@@ -645,28 +645,44 @@ create_softlink_by_relative_ln() {
     local _dst_dir="$2"
     local _sub_dir_src="$3"
     local _sub_dir_dst="$4"
-    local _src_path="$_src_dir/$_sub_dir_src"
-    # 注意_src_path可能有通配符，处理流程中需要考虑通配场景。
+    local _src_path
     local _dst_path
-    if [ -z "$_sub_dir_dst" ]; then
-        _sub_dir_dst=$(basename $_src_path)
+    # 注意_src_path可能有通配符，处理流程中需要考虑通配场景。
+    # 目录部分加引号避免含空格路径被拆分，子路径部分不加引号以保留通配符展开
+    if [ -z "${_sub_dir_dst}" ]; then
+        # 未指定目标名时，每个匹配的源文件在目标目录下生成同名软链接
+        for _src_path in "${_src_dir}"/${_sub_dir_src}
+        do
+            _dst_path="${_dst_dir}/$(basename "${_src_path}")"
+            if [ -L "${_dst_path}" ]; then
+                rm -f "${_dst_path}"
+            fi
+            ln -sr "${_src_path}" "${_dst_path}" || return 1
+        done
+    else
+        _dst_path="${_dst_dir}/${_sub_dir_dst}"
+        if [ -L "${_dst_path}" ]; then
+            rm -f "${_dst_path}"
+        fi
+        ln -sr "${_src_dir}"/${_sub_dir_src} "${_dst_path}"
     fi
-    _dst_path="$_dst_dir/$_sub_dir_dst"
-    if [ -L "${_dst_path}" ]; then
-        rm -f "${_dst_path}"
-    fi
-    ln -sr $_src_path $_dst_path
 }
 
 # 如果源文件存在，则创建软链接
 create_softlink_if_exists() {
     local _src_dir="$1"
     local _sub_dir_src="$3"
-    local _src_path="$_src_dir/$_sub_dir_src"
+    local _src_path
 
-    if [ -e $_src_path ]; then
-        create_softlink "$@"
-    fi
+    # _sub_dir_src 可能有通配符：目录部分加引号，子路径部分保留通配符展开，任一匹配存在即创建软链接
+    for _src_path in "${_src_dir}"/${_sub_dir_src}
+    do
+        if [ -e "${_src_path}" ]; then
+            create_softlink "$@"
+            return $?
+        fi
+    done
+    return 0
 }
 
 # 目录是否为空
@@ -784,9 +800,9 @@ get_driver_install_path() {
     fi
 
     # 第一种方案
-    if [ -f ${_install_info} ]; then
-        . ${_install_info}
-        if [ ! -z ${Driver_Install_Path_Param} ]; then
+    if [ -f "${_install_info}" ]; then
+        . "${_install_info}"
+        if [ ! -z "${Driver_Install_Path_Param}" ]; then
             _driver_install_path="${Driver_Install_Path_Param}"
             eval "${_outvar}=\"${_driver_install_path}\""
             return 0
