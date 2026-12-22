@@ -111,8 +111,19 @@ else()
     )
 
     # ========== 构建命令 ==========
-    set(OPENSSL_MAKE_CMD $(MAKE))
-    set(OPENSSL_INSTALL_CMD $(MAKE) install_dev)
+    # OpenSSL 使用 Configure 生成的原生 Makefile，构建工具独立于父工程生成器：
+    # Makefiles 生成器下用 $(MAKE) 继承父工程并行度；Ninja 等生成器下 $(MAKE)
+    # 会被原样写入 build.ninja 并由 /bin/sh 当作命令替换求值而失败，改用探测到的 make。
+    if(CMAKE_GENERATOR MATCHES "Makefiles")
+        set(_openssl_make $(MAKE))
+    else()
+        find_program(_openssl_make NAMES gmake make)
+        if(NOT _openssl_make)
+            message(FATAL_ERROR "make is required to build openssl")
+        endif()
+    endif()
+    set(OPENSSL_MAKE_CMD ${_openssl_make})
+    set(OPENSSL_INSTALL_CMD ${_openssl_make} install_dev)
     # ========== ExternalProject_Add ==========
     include(ExternalProject)
     ExternalProject_Add(openssl_project
