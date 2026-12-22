@@ -8,6 +8,14 @@
 # See LICENSE in the root of the software repository for the full text of the License.
 # -----------------------------------------------------------------------------------------------------------
 
+if(NOT TOOLCHAIN_DIR)
+    message(FATAL_ERROR "TOOLCHAIN_DIR is not set. This toolchain file requires TOOLCHAIN_DIR "
+        "(e.g. -DTOOLCHAIN_DIR=/usr/local/Ascend/cann/toolkit/toolchain/hcc) to locate aarch64-target-linux-gnu-gcc.")
+endif()
+
+# Forward the compiler root when CMake probes the compiler in a nested try_compile project.
+list(APPEND CMAKE_TRY_COMPILE_PLATFORM_VARIABLES TOOLCHAIN_DIR)
+
 set(CMAKE_SYSTEM_NAME Linux)
 set(CMAKE_SYSTEM_PROCESSOR aarch64)
 
