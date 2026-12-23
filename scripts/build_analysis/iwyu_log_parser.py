@@ -256,9 +256,14 @@ def _process_file(
             fpath, encoding=FILE_ENCODING, errors=SOURCE_FILE_ERRORS, newline=""
         ) as f:
             src_lines = f.readlines()
+        # BOM 属于整个文件，清理首行时也要保留。
+        prefix = ""
+        if src_lines and src_lines[0].startswith("\ufeff"):
+            prefix = "\ufeff"
+            src_lines[0] = src_lines[0][1:]
         new_lines, changed = transform_fn(src_lines)
         if changed and not dry_run:
-            atomic_write(fpath, "".join(new_lines))
+            atomic_write(fpath, prefix + "".join(new_lines))
         return changed
     except OSError as e:
         raise IwyuLogParserError(f"{fpath}: {e}") from e

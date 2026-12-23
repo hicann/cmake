@@ -20,6 +20,7 @@ import iwyu_log_parser
 import pytest
 
 
+@pytest.mark.parametrize("prefix", [b"", b"\xef\xbb\xbf"], ids=["plain", "bom"])
 @pytest.mark.parametrize("option", ["--fix", "--clean-commented"])
 @pytest.mark.parametrize(
     ("line_ending", "body"),
@@ -47,13 +48,13 @@ import pytest
     ],
 )
 def test_cli_preserves_source_bytes(
-    tmp_path: Path, option: str, line_ending: bytes, body: bytes
+    tmp_path: Path, option: str, line_ending: bytes, body: bytes, prefix: bytes
 ) -> None:
     source = tmp_path / "sample.cpp"
     include = b'#include "unused.h"'
     marked_include = b"// [iwyu-fix] " + include
     source_include = include if option == "--fix" else marked_include
-    source.write_bytes(source_include + line_ending + body)
+    source.write_bytes(prefix + source_include + line_ending + body)
     log_file = tmp_path / "iwyu.log"
     log_file.write_text(
         f'{source} should remove these lines:\n- #include "unused.h"  // lines 1-1\n',
@@ -69,4 +70,21 @@ def test_cli_preserves_source_bytes(
 
     assert result.returncode == 0, result.stdout + result.stderr
     expected = marked_include + line_ending + body if option == "--fix" else body
-    assert source.read_bytes() == expected
+    assert source.read_bytes() == prefix + expected
+
+
+def test_clean_bom_dry_run_then_apply(tmp_path: Path) -> None:
+    source = tmp_path / "sample.cpp"
+    bom = b"\xef\xbb\xbf"
+    original = bom + b'// [iwyu-fix] #include "unused.h"\r\nint x;\r\n'
+    source.write_bytes(original)
+    paths = [str(source)]
+
+    assert (
+        iwyu_log_parser.IwyuLogParser.clean_commented_lines(paths, dry_run=True)
+        == paths
+    )
+    assert source.read_bytes() == original
+    assert iwyu_log_parser.IwyuLogParser.clean_commented_lines(paths) == paths
+    assert source.read_bytes() == bom + b"int x;\r\n"
+    assert iwyu_log_parser.IwyuLogParser.clean_commented_lines(paths) == []
