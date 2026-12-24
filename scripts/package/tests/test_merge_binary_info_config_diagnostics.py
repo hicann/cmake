@@ -51,6 +51,38 @@ class TestMergeBinaryInfoConfigDiagnostics(unittest.TestCase):
         self.assertIn("line 2 column 1", stderr.getvalue())
         self.assertFalse(self.output.exists())
 
+    def test_missing_shard_preserves_previous_output(self):
+        missing = self.root / "missing.json"
+        self.output.write_bytes(b"previous")
+        stderr = io.StringIO()
+        with contextlib.redirect_stderr(stderr):
+            ok = merge_binary_info_config.main(
+                [
+                    "--input-files",
+                    str(self.first),
+                    str(missing),
+                    "--output-file",
+                    str(self.output),
+                ]
+            )
+        self.assertFalse(ok)
+        self.assertIn(missing.name, stderr.getvalue())
+        self.assertEqual(self.output.read_bytes(), b"previous")
+
+    def test_output_below_regular_file_reports_error(self):
+        stderr = io.StringIO()
+        with contextlib.redirect_stderr(stderr):
+            ok = merge_binary_info_config.main(
+                [
+                    "--input-files",
+                    str(self.last),
+                    "--output-file",
+                    str(self.first / "out.json"),
+                ]
+            )
+        self.assertFalse(ok)
+        self.assertIn(self.first.name, stderr.getvalue())
+
     def test_valid_shards_are_written_in_merge_order(self):
         self.assertTrue(
             merge_binary_info_config.main(

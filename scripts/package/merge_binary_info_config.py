@@ -161,10 +161,10 @@ def main(argv: List[str]) -> bool:
     sources = args.input_files or [args.base_file, args.update_file]
     try:
         result = merge_files(sources, args.priority)
-    except ValueError as error:
+        save_json_file(args.output_file, result)
+    except (OSError, ValueError) as error:
         print(error, file=sys.stderr)
         return False
-    save_json_file(args.output_file, result)
     return True
 
 
