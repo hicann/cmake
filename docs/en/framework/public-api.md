@@ -176,6 +176,10 @@ Generates a stub library (a shared library with empty implementations) for symbo
 
 Adds subdirectories relative to their parent directory.
 
+### `generate_cann_protobuf(comp c_var h_var [TARGET] [TYPE grpc] <files...>)`
+
+Generates source and header file lists for `.proto` files. Only the trailing `.proto` extension is stripped from each filename; for example, `api.v1.proto` maps to `api.v1.pb.cc` and `api.v1.pb.h`.
+
 ## Version Information
 
 ### `gen_cann_version_header(pkg_name [VERSION <ver>] [component])`

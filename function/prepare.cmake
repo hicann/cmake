@@ -1502,7 +1502,7 @@ function(generate_cann_protobuf comp c_var h_var)
         endif()
 
         get_filename_component(abs_file ${file} ABSOLUTE)
-        get_filename_component(file_name ${file} NAME_WE)
+        get_filename_component(file_name "${file}" NAME_WLE)
         get_filename_component(file_dir ${abs_file} DIRECTORY)
         get_filename_component(parent_subdir ${file_dir} NAME)
 

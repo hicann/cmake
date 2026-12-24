@@ -185,6 +185,10 @@ clone_cann_target(ORIGIN ccl_kernel OUTPUT aicpu_custom IGNORE_PROP LINK_LIBRARI
 
 通过相对父目录方式添加子目录。
 
+### `generate_cann_protobuf(comp c_var h_var [TARGET] [TYPE grpc] <files...>)`
+
+生成协议对应的源文件和头文件列表。文件名只去掉末尾的 `.proto`，例如 `api.v1.proto` 对应 `api.v1.pb.cc` 和 `api.v1.pb.h`。
+
 ## 版本信息
 
 ### `gen_cann_version_header(pkg_name [VERSION <ver>] [component])`
