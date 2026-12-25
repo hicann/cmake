@@ -1329,15 +1329,16 @@ function(__cann_generate_stub_with_output_name name output_name)
             RUNTIME_OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/stub)
     endif()
 
+    get_target_property(stub_binary_dir ${target_plain_name}_stub_tmp BINARY_DIR)
     add_library(${name} SHARED IMPORTED GLOBAL)
     if(UNIX)
         set_target_properties(${name} PROPERTIES
-            IMPORTED_LOCATION "${CMAKE_CURRENT_BINARY_DIR}/stub/lib${target_plain_name}.so")
+            IMPORTED_LOCATION "${stub_binary_dir}/stub/lib${target_plain_name}.so")
     endif()
     if(WIN32)
         set_target_properties(${name} PROPERTIES
-            IMPORTED_LOCATION "${CMAKE_CURRENT_BINARY_DIR}/stub/${target_plain_name}.dll"
-            IMPORTED_IMPLIB "${CMAKE_CURRENT_BINARY_DIR}/stub/${target_plain_name}.lib")
+            IMPORTED_LOCATION "${stub_binary_dir}/stub/${target_plain_name}.dll"
+            IMPORTED_IMPLIB "${stub_binary_dir}/stub/${target_plain_name}.lib")
     endif()
     add_dependencies(${name} ${target_plain_name}_stub_tmp)
 endfunction()
