@@ -168,6 +168,10 @@ Properties recognized by `IGNORE_PROP`:
 clone_cann_target(ORIGIN ccl_kernel OUTPUT aicpu_custom IGNORE_PROP LINK_LIBRARIES)
 ```
 
+### `cann_get_asan_real_path(output_var [COMPILER <path>])`
+
+Queries the compiler for `libasan.so`. For a GNU ld linker script with a single-line or multiline `INPUT` directive, the function resolves the referenced library relative to the script directory when needed.
+
 ### `generate_cann_stub_library(name [OUTPUT_NAME <name>])`
 
 Generates a stub library (a shared library with empty implementations) for symbol resolution at link time.

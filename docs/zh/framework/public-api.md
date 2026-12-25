@@ -177,6 +177,10 @@ add_cann_third_party(boost)
 clone_cann_target(ORIGIN ccl_kernel OUTPUT aicpu_custom IGNORE_PROP LINK_LIBRARIES)
 ```
 
+### `cann_get_asan_real_path(output_var [COMPILER <path>])`
+
+查询编译器的 `libasan.so` 路径。如果它是使用 `INPUT` 的 GNU ld 链接脚本，返回脚本指向的库路径。支持单行和跨行指令，相对路径从链接脚本所在目录解析。
+
 ### `generate_cann_stub_library(name [OUTPUT_NAME <name>])`
 
 生成打桩库（空实现的共享库），用于链接时符号解析。

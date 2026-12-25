@@ -1451,7 +1451,7 @@ function(cann_get_asan_real_path output_var)
     file(READ "${_asan_path}" _asan_content LIMIT 512)
 
     # 匹配 INPUT ( /path/to/libasan.so.x ) 格式，提取真实共享库路径
-    if(_asan_content MATCHES "INPUT[ \t]*\\([ \t]*([^ \t)]+)")
+    if(_asan_content MATCHES "INPUT[ \t\r\n]*\\([ \t\r\n]*([^ \t\r\n)]+)")
         set(_real_path "${CMAKE_MATCH_1}")
         # 若 INPUT 指向的路径为相对路径，则基于 ld 脚本所在目录解析
         if(NOT IS_ABSOLUTE "${_real_path}")
