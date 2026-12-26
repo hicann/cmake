@@ -1044,7 +1044,6 @@ def get_path_infos(
                     evaluate_info,
                     loaded_block=loaded_block,
                     env_dict=env.env_dict,
-                    pkg=True,
                 ),
             ),
         ),
@@ -1150,9 +1149,9 @@ def parse_block_config(
         "pkg_mod",
         MultiPkgModError(),
         # tar.gz才处理pkg_mod元素
-        lambda x: parse_pkg_mods_func(x)
-        if package_attr.get("suffix") == "tar.gz"
-        else [],
+        lambda x: (
+            parse_pkg_mods_func(x) if package_attr.get("suffix") == "tar.gz" else []
+        ),
     )
 
     parse_pkg_softlinks_func = pipe(get_path_infos_func, parse_pkg_softlinks)

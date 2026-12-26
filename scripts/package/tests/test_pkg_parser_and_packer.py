@@ -1540,3 +1540,25 @@ class TestExpandFileInfoAsterisk:
         env = _make_parse_env(tmp_path)
         results = list(pkg_parser.expand_file_info_asterisk(parsed_result, env))
         assert len(results) == 1
+
+
+def test_parse_block_config_evaluates_pkg_softlink_and_pkg_mod():
+    root = ET.fromstring(
+        "<root>"
+        '<pkg_softlink><path value="$(ARCH)/link" src_path="$(ARCH)/target"/></pkg_softlink>'
+        '<pkg_mod><path value="$(ARCH)/bin/tool" pkg_mod="755"/></pkg_mod>'
+        "</root>"
+    )
+    lb = pkg_parser.make_loaded_block_element(root)
+    env = pkg_parser.ParseEnv(
+        env_dict={"ARCH": "aarch64"},
+        parse_option=None,
+        pkg_config_dir=None,
+        delivery_dir="",
+        package_attr={},
+    )
+    block = pkg_parser.parse_block_config(lb, {"suffix": "tar.gz"}, env)
+    assert block.pkg_softlinks == [
+        pkg_parser.PkgSoftlink(dst_path="aarch64/link", src_path="aarch64/target")
+    ]
+    assert block.pkg_mods == [pkg_parser.PkgMod(path="aarch64/bin/tool", mod=0o755)]
