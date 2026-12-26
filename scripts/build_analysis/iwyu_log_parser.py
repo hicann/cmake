@@ -451,7 +451,7 @@ class IwyuLogParser:
 
     def _parse_line(self, line: str, strip_line: str) -> None:
         """解析单行日志，分发到add/remove/full区块。"""
-        if not strip_line:
+        if not strip_line or strip_line == "---":
             self.in_add_block = False
             self.in_remove_block = False
             self.in_full_block = False

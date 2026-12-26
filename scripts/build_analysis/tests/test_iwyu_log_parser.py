@@ -449,6 +449,22 @@ class TestParseLog:
         assert '#include "needed.h"' in parser.file_data[key]["full"]
 
     @staticmethod
+    def test_report_terminator_ends_full_list() -> None:
+        parser = IwyuLogParser()
+        parser.parse_log(
+            "The full include-list for first.cpp:\n"
+            "#include <vector>\n"
+            "---\n"
+            '#include "unrelated.h"\n'
+            "The full include-list for second.cpp:\n"
+            "#include <string>\n"
+            "---\n"
+        )
+        assert parser.file_data["first.cpp"]["full"] == {"#include <vector>"}
+        assert parser.file_data["second.cpp"]["full"] == {"#include <string>"}
+        assert "unrelated.h" not in parser.generate_report()
+
+    @staticmethod
     def test_parse_empty_log() -> None:
         parser = IwyuLogParser()
         parser.parse_log("")
