@@ -337,9 +337,9 @@ def __add_magic_number_and_file_size(
 
 def write_extern(args, out, list):
     before_header = True if (args.position == "before_header") else False
-    code_len = list[0] if before_header else 0
+    code_len = list[1] if before_header else 0
     if before_header:
-        __write_header_hash(out, args.S, 0, args.sm, code_len, before_header)
+        __write_header_hash(out, args.S, 0, False, code_len, before_header)
     __add_magic_number_and_file_size(
         args, out, args.addcms, False, code_len, before_header
     )
