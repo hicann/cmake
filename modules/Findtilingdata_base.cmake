@@ -13,7 +13,7 @@ endif()
 
 find_library(_CANN_TILINGDATA_BASE_STATIC_LIBRARY
     NAME libtilingdata_base.a
-    PATH_SUFFIXES PATH_SUFFIXES lib64/device/lib64
+    PATH_SUFFIXES lib64/device/lib64
     NO_CMAKE_SYSTEM_PATH
     NO_CMAKE_FIND_ROOT_PATH
 )
@@ -30,16 +30,16 @@ if(tilingdata_base_FOUND)
         IMPORTED_LOCATION "${_CANN_TILINGDATA_BASE_STATIC_LIBRARY}"
     )
     if(tilingdata_base_FIND_REQUIRED_OBJECTS)
-        execute_process(COMMAND mkdir -p ${CMAKE_CURRENT_BINARY_DIR}/tilingdata_base_objs)
-        execute_process(COMMAND rm -rf ${CMAKE_CURRENT_BINARY_DIR}/tilingdata_base_objs/*)
-        execute_process(COMMAND ${CMAKE_AR} -x ${_CANN_TILINGDATA_BASE_STATIC_LIBRARY} --output=${CMAKE_CURRENT_BINARY_DIR}/tilingdata_base_objs
+        file(REMOVE_RECURSE "${CMAKE_CURRENT_BINARY_DIR}/tilingdata_base_objs")
+        file(MAKE_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/tilingdata_base_objs")
+        execute_process(COMMAND "${CMAKE_AR}" -x "${_CANN_TILINGDATA_BASE_STATIC_LIBRARY}" "--output=${CMAKE_CURRENT_BINARY_DIR}/tilingdata_base_objs"
             RESULT_VARIABLE _CANN_AR_RESULT
         )
         if(NOT _CANN_AR_RESULT EQUAL 0)
             message(FATAL_ERROR "${CMAKE_AR} -x ${_CANN_TILINGDATA_BASE_STATIC_LIBRARY} failed!")
         endif()
         file(GLOB _CANN_TILINGDATA_BASE_OBJECTS
-            ${CMAKE_CURRENT_BINARY_DIR}/tilingdata_base_objs/*.o
+            "${CMAKE_CURRENT_BINARY_DIR}/tilingdata_base_objs/*.o"
         )
         add_library(tilingdata_base_objs OBJECT IMPORTED)
         set_target_properties(tilingdata_base_objs PROPERTIES
