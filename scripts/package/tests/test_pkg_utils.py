@@ -170,3 +170,22 @@ def test_pkg_utils_basic_helpers_and_errors():
 
     yielded = list(pkg_utils.yield_if(1, lambda x: x == 1))
     assert yielded == [1]
+
+
+@pytest.mark.parametrize("value", ["", ";", ";;;"])
+@pytest.mark.parametrize("kind", ["chip", "feature"])
+def test_empty_selection_item(value, kind):
+    with pytest.raises(pkg_utils.PackageConfigError, match=kind):
+        pkg_utils.config_feature_to_set(value, kind)
+
+
+@pytest.mark.parametrize(
+    ("value", "expected"),
+    [
+        (";f1", {"f1"}),
+        ("f1;", {"f1"}),
+        ("f1;;f2", {"f1", "f2"}),
+    ],
+)
+def test_preserve_non_empty_selection_items(value, expected):
+    assert pkg_utils.config_feature_to_set(value, "feature") == expected
