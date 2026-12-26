@@ -456,27 +456,28 @@ __process_set_upgrade_line() {
     local package="$2"
     local upgrade_version="$3"
     local filepath_new="$4"
-    local -n is_set_ref="$5"
-    local cfg_items package_name attr_type
+    local _is_set_var="$5"
+    local _is_set_val cfg_items package_name attr_type
 
     parse_cfg_line "cfg_items" "${line}"
     [ "${cfg_items}" = "" ] && return
 
     __index_list_by_cut "${cfg_items}" 0 "package_name" 1 "attr_type"
+    eval "_is_set_val=\"\${${_is_set_var}}\""
 
     if [ "${attr_type}" = "upgrade" ]; then
         if [ "${package_name}" = "${package}" ]; then
-            if [ "${is_set_ref}" = "false" ]; then
+            if [ "${_is_set_val}" = "false" ]; then
                 echo "${upgrade_version}" >> "${filepath_new}"
-                is_set_ref="true"
+                eval "${_is_set_var}=\"true\""
             fi
         else
             echo "${line}" >> "${filepath_new}"
         fi
     elif [ "${attr_type}" = "installed" ]; then
-        if [ "${is_set_ref}" = "false" ]; then
+        if [ "${_is_set_val}" = "false" ]; then
             echo "${upgrade_version}" >> "${filepath_new}"
-            is_set_ref="true"
+            eval "${_is_set_var}=\"true\""
         fi
         echo "${line}" >> "${filepath_new}"
     else
